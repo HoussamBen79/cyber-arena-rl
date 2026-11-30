@@ -1,0 +1,2 @@
+episode,red_reward,blue_reward,epsilon,red_loss_avg,blue_loss_avg,red_wins,blue_wins
+1,20.00,10.00,1.0000,0.000000,0.000000,1,0

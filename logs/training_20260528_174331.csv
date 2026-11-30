@@ -1,0 +1,2 @@
+episode,scenario,epsilon,red_reward,blue_reward,red_loss_avg,blue_loss_avg,red_wins,blue_wins,kill_chain_stage_reached,chain_interrupted,time_to_detect,time_to_recover,network_availability_pct,false_positive_rate,honeypot_triggered,attack_types_used,defense_types_used,attack_success_counts,defense_success_counts
+1,partial_defense,1.0000,7.65,60.00,0.000000,0.000000,0,1,0,1,—,2,50.0,0.0000,0,"[""Port Scan""]","[""IDS Alert Response""]","{""Port Scan"": 1}","{""IDS Alert Response"": 1}"

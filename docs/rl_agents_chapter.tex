@@ -1,0 +1,116 @@
+\chapter{Reinforcement Learning Agents}
+
+\section{Introduction to RL in Cybersecurity}
+
+Reinforcement Learning is a machine learning paradigm where agents learn optimal
+strategies through trial and error by receiving rewards or penalties for their actions.
+
+In this project, two agents compete in a \textbf{two-player zero-sum game}:
+
+\begin{itemize}
+  \item \textbf{Red Agent (Attacker)}: Maximizes damage to the network
+  \item \textbf{Blue Agent (Defender)}: Minimizes damage and maintains network availability
+\end{itemize}
+
+\section{Environment Design}
+
+The RL environment is implemented as three Python files:
+
+\subsection{gns3\_connector.py — Network Interface}
+
+Authenticates with GNS3 REST API v3 (OAuth2), fetches node IDs, and executes
+actions (interface shutdown/restore) by pushing configuration commands to nodes.
+
+\subsection{state\_collector.py — State Observation}
+
+Queries InfluxDB for live network metrics (interface counters, CPU, error rates)
+and returns a normalized observation vector for the agents.
+
+\subsection{environment.py — Main RL Interface}
+
+Implements the \texttt{gymnasium.Env} interface, connecting the agents to the live
+GNS3 network with defined observation space, action space, and reward function.
+
+\section{State Space}
+
+The observation vector has 12 dimensions representing the live state of 6 monitored
+interfaces (up/down status, traffic rate, error rate per interface).
+
+\section{Action Space}
+
+Both agents have 6 discrete actions — same interface targets but opposite effects:
+
+\begin{table}[H]
+\centering
+\caption{Action Space}
+\begin{tabular}{lll}
+\toprule
+\rowcolor{tableheader!20}
+\textbf{Action ID} & \textbf{Red (Attack)} & \textbf{Blue (Defense)} \\
+\midrule
+0 & Shutdown Switch1 Gi0/0   & Restore Switch1 Gi0/0   \\
+1 & Shutdown Switch2 Gi0/0   & Restore Switch2 Gi0/0   \\
+2 & Shutdown Switch3 Gi0/0   & Restore Switch3 Gi0/0   \\
+3 & Shutdown Switch4 Gi0/0   & Restore Switch4 Gi0/0   \\
+4 & Shutdown SwitchL31 Gi0/0 & Restore SwitchL31 Gi0/0 \\
+5 & Shutdown SwitchL32 Gi0/0 & Restore SwitchL32 Gi0/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reward Function}
+
+\begin{table}[H]
+\centering
+\caption{Reward Function}
+\begin{tabular}{llll}
+\toprule
+\rowcolor{tableheader!20}
+\textbf{Event} & \textbf{Red Reward} & \textbf{Blue Reward} & \textbf{Explanation} \\
+\midrule
+Interface goes DOWN & \textcolor{attackred}{+10}   & \textcolor{attackred}{-10}   & Attack succeeded     \\
+Interface RESTORED  & \textcolor{attackred}{-5}    & \textcolor{defensegreen}{+10} & Defense succeeded   \\
+Core switch DOWN    & \textcolor{attackred}{+20}   & \textcolor{attackred}{-20}   & High-impact attack   \\
+No change (wasted)  & \textcolor{attackred}{-1}    & \textcolor{attackred}{-1}    & Penalize passivity   \\
+All restored        & \textcolor{attackred}{-5}    & \textcolor{defensegreen}{+15} & Full recovery bonus \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training Algorithm — PPO}
+
+Both agents use \textbf{Proximal Policy Optimization (PPO)} from Stable Baselines3.
+PPO was chosen because:
+
+\begin{itemize}
+  \item Stable training — avoids large policy updates that cause divergence
+  \item Works well with small state spaces (12 dimensions)
+  \item Battle-tested for adversarial environments
+  \item Easy integration with custom Gym environments
+\end{itemize}
+
+\begin{lstlisting}[language=Python, caption=PPO Training Loop]
+from environment import NetworkEnvironment
+from stable_baselines3 import PPO
+
+env = NetworkEnvironment()
+red_model  = PPO("MlpPolicy", env, verbose=1)
+blue_model = PPO("MlpPolicy", env, verbose=1)
+
+for episode in range(1000):
+    state = env.reset()
+    for step in range(20):
+        # Red attacks
+        red_action, _ = red_model.predict(state)
+        state, red_reward, done, _ = env.red_step(int(red_action))
+
+        # Blue defends
+        blue_action, _ = blue_model.predict(state)
+        state, blue_reward, done, _ = env.blue_step(int(blue_action))
+
+        if done:
+            break
+
+red_model.save("red_agent")
+blue_model.save("blue_agent")
+\end{lstlisting}
