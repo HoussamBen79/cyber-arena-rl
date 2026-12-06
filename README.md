@@ -54,6 +54,15 @@ included. From the 81-episode run `tb_20260522_215921`:
 These are exploratory run metrics on a simulated network, not a benchmark or a
 claim about real-world effectiveness.
 
+### Training curves
+
+| | |
+|---|---|
+| ![Episode rewards](plots/rewards.png) | ![Exploration rate](plots/epsilon.png) |
+| ![Red training loss](plots/red-loss.png) | ![Blue training loss](plots/blue-loss.png) |
+
+Browse the full scalar history for all ten runs with TensorBoard:
+
 ```bash
 pip install tensorboard && tensorboard --logdir logs
 ```
