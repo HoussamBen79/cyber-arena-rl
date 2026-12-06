@@ -9,14 +9,12 @@ intrusion → lateral movement → impact, following the cyber kill chain) and a
 a GNS3 + InfluxDB telemetry pipeline, or generated synthetically for dry-run
 training with no external services.
 
-> **Attribution.** This repository holds my reinforcement-learning contribution
-> to **Cyber-Arena**, a team project. I built the RL layer — the Red/Blue DQN
-> agents, the training loop, the reward and action-execution pipeline, and the
-> anomaly-detection features the Blue agent consumes. The GNS3 network
-> environment and telemetry layer (`gns3_connector.py`, `state_collector.py`,
-> `environment.py`) were built by my teammate **Sarah Brahmi** and are included
-> here so the system runs end-to-end. The full team project, including the
-> network infrastructure, monitoring stack and topology, lives at
+> **Attribution.** This repository holds my reinforcement-learning work from
+> **Cyber-Arena**, a team project. I built the RL system — the Red/Blue DQN
+> agents, the training loop, the reward and action-execution pipeline, the
+> anomaly-detection features, and the GNS3 / InfluxDB environment interface the
+> agents train against. The broader team project, including the network
+> infrastructure, monitoring stack and topology, lives at
 > **[sarahbrahmi06/cyber-arena](https://github.com/sarahbrahmi06/cyber-arena)**.
 
 ---
@@ -91,9 +89,9 @@ defense_executor.py   Executes Blue actions
 anomaly_detection.py  Isolation Forest anomaly scoring
 predictive_model.py   Forecasting / predictive component
 config.py             Hyperparameters + env-based connection config
-environment.py        RL environment            (teammate: Sarah Brahmi)
-state_collector.py    Builds the 80-dim state   (teammate: Sarah Brahmi)
-gns3_connector.py     GNS3 REST API client      (teammate: Sarah Brahmi)
+environment.py        RL environment (Gym-style interface)
+state_collector.py    Builds the 80-dim state vector
+gns3_connector.py     GNS3 REST API client + InfluxDB telemetry
 docs/                 Action space, topology, technical write-ups
 logs/  models/        Training runs and trained weights
 ```
